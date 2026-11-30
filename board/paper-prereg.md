@@ -6,7 +6,7 @@ milestone: v1
 priority: core
 needs: none
 size: small
-status: doing
+status: blocked
 owner: spartacosan
 depends_on: [contract-interface, eval-power]
 touches:
@@ -24,4 +24,4 @@ Predictions written after the results are not predictions.
 ## Log
 <!-- Owner only. Newest last. Date and sign each entry. -->
 - 2026-11-30, spartacosan: episode count chosen from `eval-power`'s three options: 100 paired episodes in the Stage 1 language-model cells, at least 60 in Stage 2. With 30, H2 would see only a rise of 18 to 32 points on a task; with 100, 6 to 16. Stage 1 is four language-model cells, so the larger count costs 160 more episodes of model calls than 60 did. The hypotheses now also say that H2 is two tests per task and what that does to its false-positive rate, and list the exploratory runs made on a fork before the freeze.
-- 2026-11-30, spartacosan: not frozen yet. Open before the tag: (1) `eval-power` (pull request 19) has to merge, since the hypotheses cite `scripts/power.py`; (2) the design names Qwen3.8-27B and its PEAR variant, and the model server available today serves Nemotron 3.5 Super only. Either the two named models are served, or the brains change here before the freeze. Nemotron 3.5 Super has been run exploratorily on development episodes, the named models have not.
+- 2026-11-30, spartacosan: blocked. Open before the tag: (1) `eval-power` (pull request 19) has to merge, since the hypotheses cite `scripts/power.py`; (2) the design names Qwen3.8-27B and its PEAR variant, and the model server available today serves Nemotron 3.5 Super only. Either the two named models are served, or the brains change here before the freeze. Nemotron 3.5 Super has been run exploratorily on development episodes, the named models have not.
