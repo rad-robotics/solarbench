@@ -14,7 +14,7 @@ A full factorial over the factors below, on tasks whose success is a physical sp
 |---|---|
 | Task | Connector (unmate and re-mate an MC4 pair); Bolt (tighten an M8 clamp bolt into 14–18 N·m). Stretch: enclosure door |
 | Body | UR16e on a parked Husky A300, at the manufacturer's limits |
-| Brain | Zero (floor); scripted oracle (privileged ceiling); Qwen3.8-27B; Qwen3.8-27B-PEAR (the same model after simulation training to drive arms) |
+| Brain | Zero (floor); scripted oracle (privileged ceiling); Nemotron 3.5 Super VL (120B). In Stage 2 also Qwen3.8-27B and Qwen3.8-27B-PEAR (the same model after simulation training to drive arms) |
 | Interface | R2: one tool pose per round (a command buffer of depth 1). R3: guarded force skills |
 | Force feedback | Off; on (wrist force and torque in the observation, and in the completion of each command) |
 | Time | Lockstep; measured (the world advances while the model thinks) |
@@ -34,8 +34,8 @@ The design is run in two stages, both fixed here before either is run. Stage 1 i
 | Force feedback | Off, on | Off, on |
 | Time | Lockstep | Lockstep and measured |
 | Difficulty dial | 1.0 | 3.0, 1.5, 1.0 |
-| Brains | All four | All four |
-| Language-model cells | 4 | The full factorial |
+| Brains | Zero, oracle, Nemotron 3.5 Super | All five |
+| Language-model cells | 2 | The full factorial |
 | Hypotheses tested | H1, H2 and H3, on the bolt task | H1 and H2 on the connector; H4, H5, H6 |
 
 - Stage 1 is reported when it is complete, whatever it shows.
@@ -47,7 +47,7 @@ The design is run in two stages, both fixed here before either is run. Stage 1 i
 - **Failure label** for every failed episode, assigned by rule from the episode record: wrong target, no contact, lost contact, under-force (out of window low), over-force (damage), time out, malformed output.
 
 ## Hypotheses
-- **H1. Without force feedback, specification-level contact fails.** With R2 and force off, both language models reach at most 10% safe success at dial 1.0 on both tasks.
+- **H1. Without force feedback, specification-level contact fails.** With R2 and force off, every language model run reaches at most 10% safe success at dial 1.0 on both tasks.
 - **H2. Force feedback helps.** With R2, switching force feedback on raises safe success at dial 1.0 on each task for at least one language model, with the interval of the paired difference excluding zero.
 - **H3. Force feedback reduces damage.** On the bolt task with R2, the damage rate is lower with force on than off.
 - **H4. The interface moves the bottleneck.** With force on, R3 gives higher safe success than R2, and the share of failures labelled wrong target or no contact rises while under- and over-force fall.
@@ -59,7 +59,7 @@ Each hypothesis can fail, and a failure is reported in the same table as a succe
 ## Analysis
 - Rates with 95% Wilson intervals. Paired differences across the same seeds with bootstrap intervals.
 - Margin to spec: an isotonic (pool-adjacent-violators) fit of the safe-success rate against the logarithm of the dial level; the 50% crossing by linear interpolation between levels; a bootstrap over episodes within each level (2,000 resamples, fixed seed) for the interval. If the fit never crosses 50% inside the tested levels, the margin is reported as "beyond the tested range", not extrapolated.
-- H2 on a task is two tests, one for each language model. With no true effect each interval lies above zero in at most 3% of simulated experiments (`scripts/power.py`), so one of the two does in at most about 6%. No correction is applied; the figure is stated here instead.
+- In Stage 1, H2 is one test: one language model on the bolt. In Stage 2 it is one test for each language model on each task. With no true effect an interval lies above zero in at most 3% of simulated experiments (`scripts/power.py`), so with three models one of them does on a task in at most about 9%. No correction is applied; the figure is stated here instead.
 - No episode is excluded except for a simulator error, and those are counted and reported.
 - Every cell is reported, including the uninteresting ones.
 
@@ -81,4 +81,4 @@ Language models were run on a contributor's fork on 26 and 27 November 2026, bef
 - **Bolt, closed-loop skills chosen by the model.** Nemotron 3.5 Super finished most of 32 development episodes.
 - **Connector.** Nemotron 3.5 Super chose the order of the oracle's own steps.
 
-Neither language model named in the design was run. The hypotheses and the two stages were written before these runs and were not changed after them. The episode count for Stage 1 was raised after them, on the power calculation of `eval-power`, not on what they showed.
+The Stage 1 model, Nemotron 3.5 Super, is the one in the last two lines: it was run with skills and on the connector's steps, not through R2, which is the interface of Stage 1. The Qwen models were not run. The hypotheses and the two stages were written before these runs and their predictions were not changed after them. Two things were changed after them, neither on what they showed: the Stage 1 model, from the Qwen pair to Nemotron 3.5 Super, because that is the model a server was available for; and the Stage 1 episode count, on the power calculation of `eval-power`.
