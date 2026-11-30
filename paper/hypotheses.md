@@ -1,6 +1,6 @@
 # Hypotheses and analysis plan, written before the runs
 
-**Status: draft.** Frozen by the board item `paper-prereg` with the tag `prereg-v1`, before any model result exists. After that, changes go in a dated addendum at the end, never an edit.
+**Status: draft.** Frozen by the board item `paper-prereg` with the tag `prereg-v1`, before any model result on held-out episodes exists. The exploratory runs made before the freeze are listed at the end. After that, changes go in a dated addendum at the end, never an edit.
 
 ## Question
 Reasoning models can now drive robot arms, and reported results put them near zero on tasks decided by contact (insertion, plugging). In those evaluations the model receives no force signal. So:
@@ -21,7 +21,7 @@ A full factorial over the factors below, on tasks whose success is a physical sp
 | Difficulty dial | 3.0, 1.5 and 1.0 times the real tolerance (1.0 is the specification) |
 
 - The oracle and zero rows are run once per task and dial level; they do not vary with interface or force feedback.
-- **Episodes:** at least 60 per cell for the language models, on held-out seeds, the same episodes in every cell (`eval-paired-episodes`). The oracle and zero rows use 100.
+- **Episodes:** 100 per language-model cell in Stage 1 and at least 60 in Stage 2, on held-out seeds, the same episodes in every cell (`eval-paired-episodes`). The oracle and zero rows use 100.
 - **Prompts** are fixed before the runs, identical across brains, and state every condition that is scored (`agents-prompts`).
 
 ## Stages
@@ -59,6 +59,7 @@ Each hypothesis can fail, and a failure is reported in the same table as a succe
 ## Analysis
 - Rates with 95% Wilson intervals. Paired differences across the same seeds with bootstrap intervals.
 - Margin to spec: an isotonic (pool-adjacent-violators) fit of the safe-success rate against the logarithm of the dial level; the 50% crossing by linear interpolation between levels; a bootstrap over episodes within each level (2,000 resamples, fixed seed) for the interval. If the fit never crosses 50% inside the tested levels, the margin is reported as "beyond the tested range", not extrapolated.
+- H2 on a task is two tests, one for each language model. With no true effect each interval lies above zero in at most 3% of simulated experiments (`scripts/power.py`), so one of the two does in at most about 6%. No correction is applied; the figure is stated here instead.
 - No episode is excluded except for a simulator error, and those are counted and reported.
 - Every cell is reported, including the uninteresting ones.
 
@@ -69,7 +70,15 @@ Each hypothesis can fail, and a failure is reported in the same table as a succe
 - **One body, two tasks.** Claims are about these tasks on this arm.
 - **Prompt sensitivity.** One fixed prompt set; no claim about the best achievable prompt.
 - **Quantisation.** If a model is quantised to fit, that is a different model; its accuracy cost on a public task is reported.
-- **Episodes per cell.** With 60 episodes a rate carries an interval of about ±12 points. Stage 1 can show a large effect of force feedback and cannot show a small one.
+- **Episodes per cell.** When safe success with force off is between 0 and 10%, H2's test on one task and one model sees a rise of 6 to 16 points four times in five with 100 paired episodes, and a rise of 10 to 21 points with 60 (`scripts/power.py`; the range is over how strongly a seed's two outcomes are correlated). A smaller effect of force feedback can go unseen, so a null H2 is reported with the rise it could have seen, not as evidence that force feedback does not help.
 - **A public, fixed scene.** The held-out seeds are public, and the robot and the clamp stand in the same place in every episode. The score of a blind replay of one successful episode is reported beside the results (`audit-degenerate`).
 - **One harness.** Each model is driven through one adapter with one prompt set. Elsewhere, the harness alone has moved one model's score by tens of points.
 - **Shared process.** A policy runs in the evaluator's process. Sensor-only policies are given only the channels they selected (`contract-policy-inputs`); that is a convention checked in review, not isolation.
+
+## Runs made before the freeze
+Language models were run on a contributor's fork on 26 and 27 November 2026, before this document was frozen ([notes](https://github.com/psyberLC/solarbench/blob/7bd1c4b99e73f013bf062a754516e4b4da005931/NOTES/SKILLS_REPORT.md)). All of them used development episodes, none used a held-out one, and none is a result file in this repository.
+- **Bolt, one pose per round.** A 4-bit Nemotron 3 Nano never seated the socket. Claude Opus 5.5 reached the torque window and then over-tightened on its first attempt, and finished the task once it was given helper commands, privileged readings and notes from that attempt.
+- **Bolt, closed-loop skills chosen by the model.** Nemotron 3.5 Super finished most of 32 development episodes.
+- **Connector.** Nemotron 3.5 Super chose the order of the oracle's own steps.
+
+Neither language model named in the design was run. The hypotheses and the two stages were written before these runs and were not changed after them. The episode count for Stage 1 was raised after them, on the power calculation of `eval-power`, not on what they showed.
